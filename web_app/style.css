@@ -95,12 +95,17 @@ input, select {
 .list { display: grid; gap: 10px; }
 .item {
   background: var(--panel-2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .item small { color: var(--muted); display: block; }
 .status-pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .status-active { background: rgba(20, 184, 166, 0.2); color: var(--accent); }
 .status-pending { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+.status-suspended { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+.action-group { display: flex; gap: 8px; align-items: center; }
+.approve-btn { background: rgba(20, 184, 166, 0.2); color: var(--accent); border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700; }
+.del-btn { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700; }
 
 .workouts-grid, .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
 .workout-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
@@ -110,7 +115,6 @@ input, select {
 .price span { font-size: 14px; color: var(--muted); }
 .plan ul { padding-inline-start: 18px; color: var(--muted); }
 .msg { color: var(--accent); font-weight: 600; min-height: 20px; }
-.del-btn { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
 
 @media (max-width: 780px) {
   .app { grid-template-columns: 1fr; }

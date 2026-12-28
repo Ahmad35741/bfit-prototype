@@ -8,7 +8,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
         <div class="logo">B</div>
@@ -24,6 +23,9 @@
         <button class="nav-btn" data-tab="goals" id="navGoals">الأهداف الصحية</button>
         <button class="nav-btn" data-tab="workouts" id="navWorkouts">البرامج والتمارين</button>
         <button class="nav-btn" data-tab="subs" id="navSubs">الاشتراكات</button>
+        <button class="nav-btn" data-tab="health" id="navHealth">الملف الصحي والمزاج</button>
+        <button class="nav-btn" data-tab="care" id="navCare">التغذية والرسائل والتقييم</button>
+        <button class="nav-btn" data-tab="admin" id="navAdmin">لوحة الأدمن</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -31,7 +33,6 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main">
       <header class="topbar">
         <div>
@@ -141,8 +142,8 @@
             <h3>Basic</h3>
             <p class="price">$0<span>/mo</span></p>
             <ul>
-              <li class="p-f1">برامج تمارين أساسية</li>
-              <li class="p-f2">تتبع الأهداف والخطوات</li>
+              <li>برامج تمارين أساسية</li>
+              <li>تتبع الأهداف والخطوات</li>
             </ul>
             <button class="primary-btn sub-select-btn" data-plan="Basic">تفعيل Basic</button>
           </div>
@@ -151,8 +152,8 @@
             <h3>Excellence</h3>
             <p class="price">$19<span>/mo</span></p>
             <ul>
-              <li class="p-f3">متابعة مع مدرب شخصي</li>
-              <li class="p-f4">تقارير أسبوعية وشهرية</li>
+              <li>متابعة مع مدرب شخصي</li>
+              <li>تقارير أسبوعية وشهرية</li>
             </ul>
             <button class="primary-btn sub-select-btn" data-plan="Excellence">تفعيل Excellence</button>
           </div>
@@ -161,13 +162,76 @@
             <h3>Rise</h3>
             <p class="price">$39<span>/mo</span></p>
             <ul>
-              <li class="p-f5">مدرب + أخصائي تغذية</li>
-              <li class="p-f6">خطة غذائية ومراسلة مباشرة</li>
+              <li>مدرب + أخصائي تغذية</li>
+              <li>خطة غذائية ومراسلة مباشرة</li>
             </ul>
             <button class="primary-btn sub-select-btn" data-plan="Rise">تفعيل Rise</button>
           </div>
         </div>
         <p id="subMsg" class="msg"></p>
+      </section>
+
+      <!-- Tab: Health Profile & Mood -->
+      <section id="tab-health" class="tab-panel">
+        <div class="card">
+          <h3 id="healthTitle">الملف الصحي والقياسات</h3>
+          <form id="healthForm" class="form-grid">
+            <input id="conditionInput" type="text" placeholder="الحالة الصحية / ملاحظات طبية" />
+            <select id="unitSelect">
+              <option value="metric">kg / cm</option>
+              <option value="imperial">lbs / in</option>
+            </select>
+            <input id="weightMetricInput" type="number" step="0.1" placeholder="الوزن" required />
+            <input id="heightMetricInput" type="number" step="0.1" placeholder="الطول" />
+            <select id="moodSelect">
+              <option value="5">Mood: 5 (Great)</option>
+              <option value="4">Mood: 4 (Good)</option>
+              <option value="3">Mood: 3 (Okay)</option>
+              <option value="2">Mood: 2 (Low)</option>
+              <option value="1">Mood: 1 (Poor)</option>
+            </select>
+            <button type="submit" class="primary-btn" id="healthBtn">حفظ السجل</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 id="healthLogsTitle">سجل القياسات والمزاج</h3>
+          <div id="healthLogsList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Nutrition, Messages & Feedback -->
+      <section id="tab-care" class="tab-panel">
+        <div class="card">
+          <h3 id="dietTitle">خطة غذائية ورسالة مباشرة</h3>
+          <form id="careForm" class="form-grid">
+            <input id="dietInput" type="text" placeholder="عنوان / تفاصيل الخطة الغذائية" required />
+            <input id="msgInput" type="text" placeholder="رسالة للمدرب أو أخصائي التغذية" required />
+            <select id="ratingSelect">
+              <option value="5">Rating: 5 ★</option>
+              <option value="4">Rating: 4 ★</option>
+              <option value="3">Rating: 3 ★</option>
+              <option value="2">Rating: 2 ★</option>
+              <option value="1">Rating: 1 ★</option>
+            </select>
+            <button type="submit" class="primary-btn" id="careBtn">إرسال وحفظ</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 id="careLogsTitle">الخطط والرسائل والتقييمات</h3>
+          <div id="careLogsList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Admin -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="card">
+          <h3 id="adminTitle">إدارة واعتماد الحسابات</h3>
+          <div id="adminUsersList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3 id="logsTitle">سجل النظام (System Logs)</h3>
+          <div id="systemLogsList" class="list"></div>
+        </div>
       </section>
     </main>
   </div>
