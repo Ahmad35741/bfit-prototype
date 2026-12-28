@@ -1,383 +1,276 @@
+const STORE_KEY = 'bfit_full_prototype_v2';
 let isAr = true;
 let activeTab = 'dashboard';
 
-const state = {
+const defaultState = {
   plan: 'Basic',
+  currentGoal: 'إنقاص الوزن',
+  targetWeight: 75,
   users: [
-    { name: 'Ahmad Sabbagh', age: 21, email: 'ahmad@bfit.local', role: 'Client', status: 'Active' },
-    { name: 'Coach Tariq', age: 30, email: 'tariq@bfit.local', role: 'Coach', status: 'Pending' }
+    { name: 'Ahmad Sabbagh', age: 21, email: 'ahmad@bfit.local', role: 'Client', status: 'Active', goal: 'إنقاص الوزن', height: 178, weight: 82, targetWeight: 75, condition: '-', cert: null, price: null },
+    { name: 'Coach Tariq', age: 30, email: 'tariq@bfit.local', role: 'Coach', status: 'Pending', cert: 'ACE-Certified.pdf', price: 25 }
   ],
-  goals: [],
-  completedWorkouts: new Set(),
-  healthLogs: [],
-  careLogs: [],
-  systemLogs: ['System initialized (Prototype mode)'],
+  completedWorkouts: [],
+  healthLogs: [
+    { date: '2026-12-28', weight: 82, fat: 21.5, waist: 88, chest: 100, arms: 34, wUnit: 'kg', hUnit: 'cm', mood: 4 }
+  ],
+  diets: [],
+  chats: [],
+  feedbacks: [],
+  notifications: ['Welcome to B-Fit Prototype!'],
+  systemLogs: ['System initialized (Prototype v2)'],
   workouts: [
-    { id: 1, titleAr: 'مرونة وتوازن (مناسب لكبار السن)', titleEn: 'Mobility & Balance (Seniors Friendly)', level: 'Beginner', mins: 20 },
+    { id: 1, titleAr: 'مرونة وتوازن (لكبار السن)', titleEn: 'Mobility & Balance (Seniors Friendly)', level: 'Beginner', mins: 20 },
     { id: 2, titleAr: 'لياقة شاملة للجسم', titleEn: 'Full Body Conditioning', level: 'Intermediate', mins: 35 },
-    { id: 3, titleAr: 'تمارين قوة ومقاومة', titleEn: 'Strength & Resistance', level: 'Advanced', mins: 45 },
+    { id: 3, titleAr: 'قوة ومقاومة', titleEn: 'Strength & Resistance', level: 'Advanced', mins: 45 },
     { id: 4, titleAr: 'تنفس واسترخاء ذهني', titleEn: 'Breathing & Mindfulness', level: 'Beginner', mins: 15 }
   ]
 };
 
-const i18n = {
-  ar: {
-    brandSub: 'نموذج أولي',
-    navDash: 'لوحة التحكم', navAuth: 'الحسابات والتسجيل', navGoals: 'الأهداف الصحية',
-    navWorkouts: 'البرامج والتمارين', navSubs: 'الاشتراكات',
-    navHealth: 'الملف الصحي والمزاج', navCare: 'التغذية والرسائل والتقييم', navAdmin: 'لوحة الأدمن',
-    langBtn: 'EN | English',
-    tabs: {
-      dashboard: ['لوحة التحكم', 'ملخص سريع لنشاطك وخطتك في B-Fit'],
-      auth: ['الحسابات والتسجيل', 'إنشاء حسابات جديدة وتطبيق حالة Pending للمدربين'],
-      goals: ['الأهداف الصحية', 'أضف وتابع أهدافك اليومية بسهولة'],
-      workouts: ['البرامج والتمارين', 'تصفّح التمارين حسب المستوى وأكمل جلستك'],
-      subs: ['الاشتراكات', 'اختر الباقة المناسبة وفعّلها مباشرة'],
-      health: ['الملف الصحي والمزاج', 'تسجيل الحالة الصحية وقياسات الجسم والمزاج'],
-      care: ['التغذية والرسائل والتقييم', 'إضافة خطة غذائية، مراسلة، وتقييم'],
-      admin: ['لوحة الأدمن', 'اعتماد أو تعليق الحسابات ومراجعة سجل النظام']
-    },
-    kpi1: 'الأهداف النشطة', kpi2: 'المستخدمون المسجلون', kpi3: 'التمارين المكتملة', kpi4: 'الخطة الحالية',
-    weeklyTitle: 'تقدم النشاط الأسبوعي',
-    authTitle: 'إنشاء حساب جديد', authBtn: 'إنشاء حساب', usersListTitle: 'الحسابات المسجلة',
-    goalsTitle: 'إضافة هدف صحي', goalBtn: 'حفظ الهدف', myGoalsTitle: 'قائمة الأهداف',
-    workoutsTitle: 'البرامج والتمارين المقترحة',
-    healthTitle: 'الملف الصحي والقياسات', healthBtn: 'حفظ السجل', healthLogsTitle: 'سجل القياسات والمزاج',
-    dietTitle: 'خطة غذائية ورسالة مباشرة', careBtn: 'إرسال وحفظ', careLogsTitle: 'الخطط والرسائل والتقييمات',
-    adminTitle: 'إدارة واعتماد الحسابات', logsTitle: 'سجل النظام (System Logs)',
-    namePh: 'الاسم الكامل', agePh: 'العمر', emailPh: 'البريد الإلكتروني',
-    goalPh: 'مثال: إنقاص الوزن', stepsPh: 'هدف الخطوات اليومي', weightPh: 'الوزن المستهدف (kg)',
-    conditionPh: 'الحالة الصحية / ملاحظات طبية', weightMetricPh: 'الوزن', heightMetricPh: 'الطول',
-    dietPh: 'عنوان / تفاصيل الخطة الغذائية', msgPh: 'رسالة للمدرب أو أخصائي التغذية',
-    markDone: 'إكمال التمرين', done: 'مكتمل ✓', delete: 'حذف'
-  },
-  en: {
-    brandSub: 'Web Prototype',
-    navDash: 'Dashboard', navAuth: 'Auth & Accounts', navGoals: 'Health Goals',
-    navWorkouts: 'Workouts', navSubs: 'Subscriptions',
-    navHealth: 'Health & Mood', navCare: 'Diet, Chat & Rating', navAdmin: 'Admin Panel',
-    langBtn: 'AR | العربية',
-    tabs: {
-      dashboard: ['Dashboard', 'Quick overview of your B-Fit activity and plan'],
-      auth: ['Auth & Accounts', 'Register users with Pending approval for professionals'],
-      goals: ['Health Goals', 'Create and manage your daily wellness targets'],
-      workouts: ['Workout Programs', 'Browse routines by level and mark them completed'],
-      subs: ['Subscriptions', 'Pick a subscription tier and activate it instantly'],
-      health: ['Health Profile & Mood', 'Log health condition, body metrics and mood (1-5)'],
-      care: ['Nutrition, Messages & Feedback', 'Assign diet plans, send messages, and rate'],
-      admin: ['Admin Dashboard', 'Approve or suspend accounts and inspect system logs']
-    },
-    kpi1: 'Active Goals', kpi2: 'Registered Users', kpi3: 'Completed Workouts', kpi4: 'Current Plan',
-    weeklyTitle: 'Weekly Activity Progress',
-    authTitle: 'Create New Account', authBtn: 'Create Account', usersListTitle: 'Registered Accounts',
-    goalsTitle: 'Add Health Goal', goalBtn: 'Save Goal', myGoalsTitle: 'Goals List',
-    workoutsTitle: 'Recommended Programs',
-    healthTitle: 'Health Profile & Body Metrics', healthBtn: 'Save Entry', healthLogsTitle: 'Metrics & Mood Logs',
-    dietTitle: 'Diet Plan & Direct Message', careBtn: 'Send & Save', careLogsTitle: 'Plans, Messages & Ratings',
-    adminTitle: 'Manage & Verify Accounts', logsTitle: 'System Logs',
-    namePh: 'Full Name', agePh: 'Age', emailPh: 'Email Address',
-    goalPh: 'e.g. Weight Loss', stepsPh: 'Daily Steps Target', weightPh: 'Target Weight (kg)',
-    conditionPh: 'Health condition / medical notes', weightMetricPh: 'Weight', heightMetricPh: 'Height',
-    dietPh: 'Diet plan title / details', msgPh: 'Message to coach or nutritionist',
-    markDone: 'Mark Complete', done: 'Completed ✓', delete: 'Delete'
-  }
-};
-
+let state = loadState();
+function loadState() {
+  try { return { ...defaultState, ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') }; }
+  catch { return structuredClone(defaultState); }
+}
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 function $(id) { return document.getElementById(id); }
 
 function addLog(text) {
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  state.systemLogs.unshift(`[${time}] ${text}`);
+  const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  state.systemLogs.unshift(`[${t}] ${text}`);
+  saveState();
+}
+function addNotif(text) {
+  state.notifications.unshift(text);
+  saveState();
 }
 
-function updateKPIs() {
-  $('kpiGoals').textContent = state.goals.length;
-  $('kpiUsers').textContent = state.users.length;
-  $('kpiDone').textContent = state.completedWorkouts.size;
-  $('kpiPlan').textContent = state.plan;
-  $('activePlanBadge').textContent = state.plan;
-}
-
-function renderUsers() {
-  const wrap = $('usersList');
-  wrap.innerHTML = '';
-  state.users.forEach((u) => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    const cls = u.status === 'Active' ? 'status-active' : u.status === 'Pending' ? 'status-pending' : 'status-suspended';
-    div.innerHTML = `
-      <div><strong>${u.name}</strong><small>${u.role} • ${u.age} • ${u.email}</small></div>
-      <span class="status-pill ${cls}">${u.status}</span>
-    `;
-    wrap.appendChild(div);
-  });
-}
-
-function renderGoals() {
-  const t = isAr ? i18n.ar : i18n.en;
-  const wrap = $('goalsList');
-  wrap.innerHTML = '';
-  state.goals.forEach((g, idx) => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML = `
-      <div><strong>${g.type}</strong><small>${g.steps} steps/day ${g.weight ? '• ' + g.weight + ' kg' : ''}</small></div>
-      <button class="del-btn" data-idx="${idx}">${t.delete}</button>
-    `;
-    wrap.appendChild(div);
-  });
-  wrap.querySelectorAll('.del-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.goals.splice(Number(btn.dataset.idx), 1);
-      addLog('Deleted a health goal');
-      renderGoals();
-      renderAdmin();
-      updateKPIs();
-    });
-  });
-}
-
-function renderWorkouts() {
-  const t = isAr ? i18n.ar : i18n.en;
-  const filter = $('levelFilter').value;
-  const grid = $('workoutsGrid');
-  grid.innerHTML = '';
-  state.workouts
-    .filter((w) => filter === 'All' || w.level === filter)
-    .forEach((w) => {
-      const done = state.completedWorkouts.has(w.id);
-      const card = document.createElement('div');
-      card.className = 'workout-card';
-      card.innerHTML = `
-        <strong>${isAr ? w.titleAr : w.titleEn}</strong>
-        <small style="color:var(--muted)">${w.level} • ${w.mins} min</small>
-        <button class="primary-btn" data-id="${w.id}">${done ? t.done : t.markDone}</button>
-      `;
-      card.querySelector('button').addEventListener('click', () => {
-        if (done) state.completedWorkouts.delete(w.id);
-        else state.completedWorkouts.add(w.id);
-        addLog(`${done ? 'Unmarked' : 'Completed'} workout: ${w.titleEn}`);
-        renderWorkouts();
-        renderAdmin();
-        updateKPIs();
-      });
-      grid.appendChild(card);
-    });
-}
-
-function renderHealthLogs() {
-  const wrap = $('healthLogsList');
-  wrap.innerHTML = state.healthLogs.map((h) => `
-    <div class="item">
-      <div>
-        <strong>${h.weight} ${h.wUnit}${h.height ? ` • ${h.height} ${h.hUnit}` : ''} • Mood ${h.mood}/5</strong>
-        <small>${h.condition || (isAr ? 'لا توجد ملاحظات صحية' : 'No health condition noted')}</small>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderCareLogs() {
-  const wrap = $('careLogsList');
-  wrap.innerHTML = state.careLogs.map((c) => `
-    <div class="item">
-      <div>
-        <strong>Diet: ${c.diet} • ★ ${c.rating}/5</strong>
-        <small>Message: ${c.message}</small>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderAdmin() {
-  const usersWrap = $('adminUsersList');
-  usersWrap.innerHTML = '';
-  state.users.forEach((u, i) => {
-    const div = document.createElement('div');
-    div.className = 'item';
-    const cls = u.status === 'Active' ? 'status-active' : u.status === 'Pending' ? 'status-pending' : 'status-suspended';
-    div.innerHTML = `
-      <div><strong>${u.name}</strong><small>${u.role} • ${u.email}</small></div>
-      <div class="action-group">
-        <span class="status-pill ${cls}">${u.status}</span>
-        <button class="approve-btn" data-action="Active" data-i="${i}">Approve</button>
-        <button class="del-btn" data-action="Suspended" data-i="${i}">Suspend</button>
-      </div>
-    `;
-    usersWrap.appendChild(div);
-  });
-
-  usersWrap.querySelectorAll('button[data-action]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const u = state.users[Number(btn.dataset.i)];
-      u.status = btn.dataset.action;
-      addLog(`Admin set ${u.name} (${u.role}) to ${u.status}`);
-      renderUsers();
-      renderAdmin();
-    });
-  });
-
-  $('systemLogsList').innerHTML = state.systemLogs.map((l) => `<div class="item"><small>${l}</small></div>`).join('');
-}
-
-function applyLanguage() {
-  const t = isAr ? i18n.ar : i18n.en;
+function renderAll() {
   document.documentElement.lang = isAr ? 'ar' : 'en';
   document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  $('langBtn').textContent = isAr ? 'EN | English' : 'AR | العربية';
 
-  $('brandSub').textContent = t.brandSub;
-  $('navDash').textContent = t.navDash;
-  $('navAuth').textContent = t.navAuth;
-  $('navGoals').textContent = t.navGoals;
-  $('navWorkouts').textContent = t.navWorkouts;
-  $('navSubs').textContent = t.navSubs;
-  $('navHealth').textContent = t.navHealth;
-  $('navCare').textContent = t.navCare;
-  $('navAdmin').textContent = t.navAdmin;
-  $('langBtn').textContent = t.langBtn;
+  $('kpiLogs').textContent = state.healthLogs.length;
+  $('kpiUsers').textContent = state.users.length;
+  $('kpiDone').textContent = state.completedWorkouts.length;
+  $('kpiNotif').textContent = state.notifications.length;
+  $('activePlanBadge').textContent = state.plan;
+  $('goalSummary').textContent = state.currentGoal || '-';
+  $('targetWeightBadge').textContent = `Target: ${state.targetWeight || '-'} kg`;
 
-  $('pageTitle').textContent = t.tabs[activeTab][0];
-  $('pageDesc').textContent = t.tabs[activeTab][1];
+  // Users
+  $('usersList').innerHTML = state.users.map(u => {
+    const cls = u.status === 'Active' ? 'status-active' : u.status === 'Pending' ? 'status-pending' : 'status-suspended';
+    const extra = u.role === 'Client'
+      ? ` • ${u.height || '-'}cm / ${u.weight || '-'}kg • Goal: ${u.goal || '-'}`
+      : `${u.cert ? ' • Cert: ' + u.cert : ''}${u.price ? ' • $' + u.price + '/mo' : ''}`;
+    return `<div class="item">
+      <div><strong>${u.name}</strong><small>${u.role} • ${u.age} • ${u.email}${extra}</small></div>
+      <span class="status-pill ${cls}">${u.status}</span>
+    </div>`;
+  }).join('');
 
-  $('kpi1Label').textContent = t.kpi1;
-  $('kpi2Label').textContent = t.kpi2;
-  $('kpi3Label').textContent = t.kpi3;
-  $('kpi4Label').textContent = t.kpi4;
-  $('weeklyTitle').textContent = t.weeklyTitle;
+  // Progress Table
+  $('progressTableBody').innerHTML = state.healthLogs.map((h, i) => `
+    <tr>
+      <td>${h.date}</td>
+      <td><strong>${h.weight} ${h.wUnit}</strong></td>
+      <td>${h.fat || '-'}%</td>
+      <td>${h.waist || '-'} ${h.hUnit}</td>
+      <td>${h.chest || '-'} ${h.hUnit}</td>
+      <td>${h.arms || '-'} ${h.hUnit}</td>
+      <td>${h.mood}/5</td>
+      <td><button class="del-btn" onclick="deleteHealthLog(${i})">${isAr ? 'حذف' : 'Del'}</button></td>
+    </tr>
+  `).join('');
 
-  $('authTitle').textContent = t.authTitle;
-  $('authBtn').textContent = t.authBtn;
-  $('usersListTitle').textContent = t.usersListTitle;
-  $('goalsTitle').textContent = t.goalsTitle;
-  $('goalBtn').textContent = t.goalBtn;
-  $('myGoalsTitle').textContent = t.myGoalsTitle;
-  $('workoutsTitle').textContent = t.workoutsTitle;
-  $('healthTitle').textContent = t.healthTitle;
-  $('healthBtn').textContent = t.healthBtn;
-  $('healthLogsTitle').textContent = t.healthLogsTitle;
-  $('dietTitle').textContent = t.dietTitle;
-  $('careBtn').textContent = t.careBtn;
-  $('careLogsTitle').textContent = t.careLogsTitle;
-  $('adminTitle').textContent = t.adminTitle;
-  $('logsTitle').textContent = t.logsTitle;
+  // Workouts
+  const filter = $('levelFilter').value;
+  $('workoutsGrid').innerHTML = state.workouts
+    .filter(w => filter === 'All' || w.level === filter)
+    .map(w => {
+      const done = state.completedWorkouts.includes(w.id);
+      return `<div class="workout-card">
+        <strong>${isAr ? w.titleAr : w.titleEn}</strong>
+        <small style="color:var(--muted)">${w.level} • ${w.mins} min</small>
+        <button class="primary-btn" onclick="toggleWorkout(${w.id})">${done ? (isAr ? 'مكتمل ✓' : 'Completed ✓') : (isAr ? 'إكمال' : 'Complete')}</button>
+      </div>`;
+    }).join('');
 
-  $('nameInput').placeholder = t.namePh;
-  $('ageInput').placeholder = t.agePh;
-  $('emailInput').placeholder = t.emailPh;
-  $('goalType').placeholder = t.goalPh;
-  $('stepsInput').placeholder = t.stepsPh;
-  $('weightInput').placeholder = t.weightPh;
-  $('conditionInput').placeholder = t.conditionPh;
-  $('weightMetricInput').placeholder = t.weightMetricPh;
-  $('heightMetricInput').placeholder = t.heightMetricPh;
-  $('dietInput').placeholder = t.dietPh;
-  $('msgInput').placeholder = t.msgPh;
+  // Diets
+  $('dietList').innerHTML = state.diets.map(d => `<div class="item"><div><strong>${d.title}</strong><small>${d.details}</small></div></div>`).join('');
 
-  renderUsers();
-  renderGoals();
-  renderWorkouts();
-  renderHealthLogs();
-  renderCareLogs();
-  renderAdmin();
-  updateKPIs();
+  // Chats
+  $('chatList').innerHTML = state.chats.map(c => `<div class="item"><div><strong>[${c.type}] → ${c.to}</strong><small>${c.text}${c.attach ? ' • ' + c.attach : ''}</small></div></div>`).join('');
+
+  // Feedback & Notifications
+  $('fbList').innerHTML = state.feedbacks.map(f => `<div class="item"><div><strong>${f.cat} • ${f.rating} ★</strong><small>${f.comment}</small></div></div>`).join('');
+  $('notifList').innerHTML = state.notifications.map(n => `<div class="item"><small>${n}</small></div>`).join('');
+
+  // Admin
+  $('adminUsersList').innerHTML = state.users.map((u, i) => {
+    const cls = u.status === 'Active' ? 'status-active' : u.status === 'Pending' ? 'status-pending' : 'status-suspended';
+    return `<div class="item">
+      <div><strong>${u.name} (${u.role})</strong><small>${u.email}${u.cert ? ' • Cert: ' + u.cert : ''}</small></div>
+      <div class="action-group">
+        <span class="status-pill ${cls}">${u.status}</span>
+        <button class="approve-btn" onclick="setUserStatus(${i},'Active')">Approve</button>
+        <button class="del-btn" onclick="setUserStatus(${i},'Suspended')">Suspend</button>
+        <button class="del-btn" onclick="deleteUser(${i})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+  $('systemLogsList').innerHTML = state.systemLogs.map(l => `<div class="item"><small>${l}</small></div>`).join('');
 }
 
+window.deleteHealthLog = (i) => { state.healthLogs.splice(i, 1); addLog('Progress row deleted'); saveState(); renderAll(); };
+window.toggleWorkout = (id) => {
+  const idx = state.completedWorkouts.indexOf(id);
+  if (idx >= 0) state.completedWorkouts.splice(idx, 1);
+  else state.completedWorkouts.push(id);
+  addLog(`Workout #${id} toggled`); saveState(); renderAll();
+};
+window.setUserStatus = (i, status) => {
+  const u = state.users[i];
+  u.status = status;
+  addLog(`Admin set ${u.name} to ${status}`);
+  addNotif(`Account status for ${u.name} updated to ${status}`);
+  saveState(); renderAll();
+};
+window.deleteUser = (i) => {
+  const name = state.users[i].name;
+  state.users.splice(i, 1);
+  addLog(`Admin deleted ${name}`); saveState(); renderAll();
+};
+
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.nav-btn').forEach((btn) => {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab;
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       $('tab-' + activeTab).classList.add('active');
-      applyLanguage();
+      $('pageTitle').textContent = btn.textContent;
     });
   });
 
-  $('langBtn').addEventListener('click', () => {
-    isAr = !isAr;
-    applyLanguage();
+  $('langBtn').addEventListener('click', () => { isAr = !isAr; renderAll(); });
+
+  $('genReportBtn').addEventListener('click', () => {
+    const p = $('reportPeriod').value;
+    $('reportOutput').textContent = isAr
+      ? `تقرير ${p}: سجلات القياس (${state.healthLogs.length})، تمارين مكتملة (${state.completedWorkouts.length})، الهدف (${state.currentGoal}).`
+      : `${p} Report: Metric Logs (${state.healthLogs.length}), Completed Workouts (${state.completedWorkouts.length}), Goal (${state.currentGoal}).`;
+    addLog(`Generated ${p} progress report`); renderAll();
   });
 
-  $('authForm').addEventListener('submit', (e) => {
+  $('authForm').addEventListener('submit', e => {
     e.preventDefault();
     const role = $('roleInput').value;
     const status = (role === 'Coach' || role === 'Nutritionist') ? 'Pending' : 'Active';
-    const user = {
+    const file = $('certInput').files[0];
+    const startW = $('startWeightInput').value;
+    const goal = $('goalInput').value.trim();
+    const targetW = $('targetWeightInput').value;
+
+    const u = {
       name: $('nameInput').value.trim(),
       age: Number($('ageInput').value),
       email: $('emailInput').value.trim(),
-      role,
-      status
+      role, status,
+      gender: $('genderInput').value,
+      height: $('heightInput').value || null,
+      weight: startW || null,
+      targetWeight: targetW || null,
+      goal: goal || null,
+      condition: $('conditionInput').value.trim() || null,
+      cert: file ? file.name : null,
+      price: $('priceMonthly').value ? Number($('priceMonthly').value) : null
     };
-    state.users.unshift(user);
-    addLog(`Registered ${user.name} (${user.role}) as ${status}`);
-    $('authMsg').textContent = isAr
-      ? `تم إنشاء حساب ${user.name} (${user.role}) بحالة: ${status}`
-      : `Created ${user.name} (${user.role}) with status: ${status}`;
-    e.target.reset();
-    renderUsers();
-    renderAdmin();
-    updateKPIs();
+    state.users.unshift(u);
+    if (role === 'Client') {
+      if (goal) state.currentGoal = goal;
+      if (targetW) state.targetWeight = targetW;
+      if (startW) {
+        state.healthLogs.unshift({
+          date: new Date().toISOString().slice(0, 10),
+          weight: startW, fat: '-', waist: '-', chest: '-', arms: '-',
+          wUnit: 'kg', hUnit: 'cm', mood: 5
+        });
+      }
+    }
+    addLog(`Registered ${u.name} (${role}) as ${status}`);
+    addNotif(`Welcome email/SMS simulated for ${u.email}`);
+    $('authMsg').textContent = `${u.name} (${role}) -> ${status}`;
+    e.target.reset(); saveState(); renderAll();
   });
 
-  $('goalForm').addEventListener('submit', (e) => {
+  $('resetForm').addEventListener('submit', e => {
     e.preventDefault();
-    state.goals.unshift({
-      type: $('goalType').value.trim(),
-      steps: Number($('stepsInput').value || 0),
-      weight: $('weightInput').value ? Number($('weightInput').value) : null
-    });
-    addLog('Added a new health goal');
-    e.target.reset();
-    renderGoals();
-    renderAdmin();
-    updateKPIs();
+    const code = Math.floor(100000 + Math.random() * 900000);
+    const email = $('resetEmail').value.trim();
+    $('resetMsg').textContent = `Verification code sent to ${email}: ${code}`;
+    addNotif(`Password reset code (${code}) sent to ${email}`);
+    addLog(`Password reset requested for ${email}`);
+    e.target.reset(); saveState(); renderAll();
   });
 
-  $('levelFilter').addEventListener('change', renderWorkouts);
-
-  document.querySelectorAll('.sub-select-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.plan = btn.dataset.plan;
-      addLog(`Activated subscription plan: ${state.plan}`);
-      $('subMsg').textContent = isAr
-        ? `تم تفعيل باقة ${state.plan} بنجاح.`
-        : `${state.plan} plan activated successfully.`;
-      renderAdmin();
-      updateKPIs();
-    });
-  });
-
-  $('healthForm').addEventListener('submit', (e) => {
+  $('healthForm').addEventListener('submit', e => {
     e.preventDefault();
-    const isMetric = $('unitSelect').value === 'metric';
+    const metric = $('unitSelect').value === 'metric';
     state.healthLogs.unshift({
-      condition: $('conditionInput').value.trim(),
-      weight: Number($('weightMetricInput').value),
-      height: $('heightMetricInput').value ? Number($('heightMetricInput').value) : null,
-      wUnit: isMetric ? 'kg' : 'lbs',
-      hUnit: isMetric ? 'cm' : 'in',
-      mood: Number($('moodSelect').value)
+      date: new Date().toISOString().slice(0, 10),
+      weight: $('weightMetric').value,
+      fat: $('fatMetric').value,
+      waist: $('waistMetric').value,
+      chest: $('chestMetric').value,
+      arms: $('armsMetric').value,
+      wUnit: metric ? 'kg' : 'lbs',
+      hUnit: metric ? 'cm' : 'in',
+      mood: $('moodSelect').value
     });
-    addLog('Logged body metrics & mood entry');
-    e.target.reset();
-    renderHealthLogs();
-    renderAdmin();
+    addLog('New progress row added to table'); e.target.reset(); saveState(); renderAll();
   });
 
-  $('careForm').addEventListener('submit', (e) => {
+  $('levelFilter').addEventListener('change', renderAll);
+
+  document.querySelectorAll('.sub-select-btn').forEach(btn => {
+    btn.addEventListener('click', () => { $('payPlan').value = btn.dataset.plan; });
+  });
+
+  $('payForm').addEventListener('submit', e => {
     e.preventDefault();
-    state.careLogs.unshift({
-      diet: $('dietInput').value.trim(),
-      message: $('msgInput').value.trim(),
-      rating: Number($('ratingSelect').value)
-    });
-    addLog('Saved diet plan, message & feedback rating');
-    e.target.reset();
-    renderCareLogs();
-    renderAdmin();
+    const plan = $('payPlan').value;
+    const res = $('payResult').value;
+    if (res === 'Paid') {
+      state.plan = plan;
+      addNotif(`Payment succeeded: ${plan} is now Active`);
+      $('subMsg').textContent = `Paid ✓ — ${plan} activated`;
+    } else {
+      addNotif(`Payment failed for ${plan}`);
+      $('subMsg').textContent = `Payment Failed — Please retry`;
+    }
+    addLog(`Payment attempt (${plan}): ${res}`); saveState(); renderAll();
   });
 
-  applyLanguage();
+  $('dietForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.diets.unshift({ title: $('dietTitleInput').value.trim(), details: $('dietDetailsInput').value.trim() });
+    addNotif('New diet plan assigned'); addLog('Diet plan created'); e.target.reset(); saveState(); renderAll();
+  });
+
+  $('chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.chats.unshift({ type: $('chatType').value, to: $('chatTo').value.trim(), text: $('chatText').value.trim(), attach: $('chatAttach').value.trim() });
+    addNotif(`Message sent to ${$('chatTo').value.trim()}`); addLog('Chat message sent'); e.target.reset(); saveState(); renderAll();
+  });
+
+  $('fbForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.feedbacks.unshift({ cat: $('fbCat').value, rating: $('fbRating').value, comment: $('fbComment').value.trim() });
+    addLog('Feedback submitted'); e.target.reset(); saveState(); renderAll();
+  });
+
+  renderAll();
 });
