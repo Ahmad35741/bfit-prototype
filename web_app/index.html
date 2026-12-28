@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B-Fit | Interactive Web Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h2 id="brandName">B-Fit</h2>
+          <span id="brandSub">نموذج أولي</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard" id="navDash">لوحة التحكم</button>
+        <button class="nav-btn" data-tab="auth" id="navAuth">الحسابات والتسجيل</button>
+        <button class="nav-btn" data-tab="goals" id="navGoals">الأهداف الصحية</button>
+        <button class="nav-btn" data-tab="workouts" id="navWorkouts">البرامج والتمارين</button>
+        <button class="nav-btn" data-tab="subs" id="navSubs">الاشتراكات</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="langBtn" class="lang-btn" type="button">EN | English</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">لوحة التحكم</h1>
+          <p id="pageDesc">ملخص سريع لنشاطك وخطتك في B-Fit</p>
+        </div>
+        <div class="badge" id="activePlanBadge">Basic</div>
+      </header>
+
+      <!-- Tab: Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <span id="kpi1Label">الأهداف النشطة</span>
+            <strong id="kpiGoals">0</strong>
+          </div>
+          <div class="card kpi">
+            <span id="kpi2Label">المستخدمون المسجلون</span>
+            <strong id="kpiUsers">1</strong>
+          </div>
+          <div class="card kpi">
+            <span id="kpi3Label">التمارين المكتملة</span>
+            <strong id="kpiDone">0</strong>
+          </div>
+          <div class="card kpi">
+            <span id="kpi4Label">الخطة الحالية</span>
+            <strong id="kpiPlan">Basic</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="weeklyTitle">تقدم النشاط الأسبوعي</h3>
+          <div class="bars">
+            <div class="bar-wrap"><div class="bar" style="height:55%"></div><span>S</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:75%"></div><span>M</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:40%"></div><span>T</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:90%"></div><span>W</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:65%"></div><span>T</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:80%"></div><span>F</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:50%"></div><span>S</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Auth -->
+      <section id="tab-auth" class="tab-panel">
+        <div class="card">
+          <h3 id="authTitle">إنشاء حساب جديد</h3>
+          <form id="authForm" class="form-grid">
+            <input id="nameInput" type="text" placeholder="الاسم الكامل" required />
+            <input id="ageInput" type="number" min="1" max="120" placeholder="العمر" required />
+            <input id="emailInput" type="email" placeholder="البريد الإلكتروني" required />
+            <select id="roleInput">
+              <option value="Client">Client</option>
+              <option value="Coach">Coach</option>
+              <option value="Nutritionist">Nutritionist</option>
+            </select>
+            <button type="submit" class="primary-btn" id="authBtn">إنشاء حساب</button>
+          </form>
+          <p id="authMsg" class="msg"></p>
+        </div>
+
+        <div class="card">
+          <h3 id="usersListTitle">الحسابات المسجلة</h3>
+          <div id="usersList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Goals -->
+      <section id="tab-goals" class="tab-panel">
+        <div class="card">
+          <h3 id="goalsTitle">إضافة هدف صحي</h3>
+          <form id="goalForm" class="form-grid">
+            <input id="goalType" type="text" placeholder="مثال: إنقاص الوزن" required />
+            <input id="stepsInput" type="number" placeholder="هدف الخطوات اليومي" required />
+            <input id="weightInput" type="number" placeholder="الوزن المستهدف (kg)" />
+            <button type="submit" class="primary-btn" id="goalBtn">حفظ الهدف</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 id="myGoalsTitle">قائمة الأهداف</h3>
+          <div id="goalsList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Workouts -->
+      <section id="tab-workouts" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h3 id="workoutsTitle">البرامج والتمارين المقترحة</h3>
+            <select id="levelFilter">
+              <option value="All">All</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div id="workoutsGrid" class="workouts-grid"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Subscriptions -->
+      <section id="tab-subs" class="tab-panel">
+        <div class="plans-grid">
+          <div class="card plan" data-plan="Basic">
+            <h3>Basic</h3>
+            <p class="price">$0<span>/mo</span></p>
+            <ul>
+              <li class="p-f1">برامج تمارين أساسية</li>
+              <li class="p-f2">تتبع الأهداف والخطوات</li>
+            </ul>
+            <button class="primary-btn sub-select-btn" data-plan="Basic">تفعيل Basic</button>
+          </div>
+
+          <div class="card plan featured" data-plan="Excellence">
+            <h3>Excellence</h3>
+            <p class="price">$19<span>/mo</span></p>
+            <ul>
+              <li class="p-f3">متابعة مع مدرب شخصي</li>
+              <li class="p-f4">تقارير أسبوعية وشهرية</li>
+            </ul>
+            <button class="primary-btn sub-select-btn" data-plan="Excellence">تفعيل Excellence</button>
+          </div>
+
+          <div class="card plan" data-plan="Rise">
+            <h3>Rise</h3>
+            <p class="price">$39<span>/mo</span></p>
+            <ul>
+              <li class="p-f5">مدرب + أخصائي تغذية</li>
+              <li class="p-f6">خطة غذائية ومراسلة مباشرة</li>
+            </ul>
+            <button class="primary-btn sub-select-btn" data-plan="Rise">تفعيل Rise</button>
+          </div>
+        </div>
+        <p id="subMsg" class="msg"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
